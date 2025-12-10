@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Precificação Profissional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF para exportar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen p-4 sm:p-8">
+    <div id="app" class="max-w-7xl mx-auto">
+        <!-- Cabeçalho -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 mb-3">
+                Calculadora Mestra de Precificação
+            </h1>
+            <p class="text-gray-600 text-lg">Analise custos, margem ideal e rentabilidade real das suas promoções</p>
+        </header>
+
+        <!-- Layout Principal -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+
+            <!-- SEÇÃO 1: Precificação Completa -->
+            <section class="bg-white p-6 shadow-2xl rounded-2xl border border-blue-200 col-span-1 xl:col-span-2">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b-2 border-blue-300 pb-3 flex items-center">
+                    <svg class="h-7 w-7 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    1. Cálculo do Preço de Venda Ideal
+                </h2>
+
+                <!-- Nome do Produto -->
+                <div class="mb-6">
+                    <label for="nomeProduto" class="block text-sm font-medium text-gray-700 mb-2">Nome do Produto/Serviço</label>
+                    <input type="text" id="nomeProduto" placeholder="Ex: Whey Protein 1kg" 
+                        class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg transition">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Coluna de Custos -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4 flex items-center">
+                            <span class="bg-blue-100 text-blue-700 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2">1</span>
+                            Custos (R$) e Margem (%)
+                        </h3>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label for="custo" class="block text-sm font-medium text-gray-700 mb-2">Custo de Aquisição (R$)</label>
+                                <input type="number" id="custo" value="50.00" min="0" step="0.01" 
+                                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg transition"
+                                    oninput="calcularPrecificacaoCompleta(); calcularPromocao()">
+                            </div>
+
+                            <div>
+                                <label for="custoFixo" class="block text-sm font-medium text-gray-700 mb-2">Custos Fixos por Venda (R$)</label>
+                                <input type="number" id="custoFixo" value="15.00" min="0" step="0.01" 
+                                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg transition"
+                                    oninput="calcularPrecificacaoCompleta()">
+                            </div>
+
+                            <div>
+                                <label for="margemDesejada" class="block text-sm font-medium text-gray-700 mb-2">Margem de Lucro Desejada (%)</label>
+                                <input type="number" id="margemDesejada" value="20" min="0" step="1" max="100"
+                                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg transition"
+                                    oninput="calcularPrecificacaoCompleta()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna de Despesas Variáveis -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4 flex items-center">
+                            <span class="bg-purple-100 text-purple-700 rounded-full w-6 h-6 flex items-center justify-center text-sm mr-2">2</span>
+                            Despesas Variáveis (%)
+                        </h3>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label for="impostos" class="block text-sm font-medium text-gray-700 mb-2">Alíquota de Impostos (%)</label>
+                                <input type="number" id="impostos" value="6.5" min="0" step="0.1" max="100"
+                                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-lg transition"
+                                    oninput="calcularPrecificacaoCompleta(); calcularPromocao()">
+                            </div>
+
+                            <div>
+                                <label for="comissao" class="block text-sm font-medium text-gray-700 mb-2">Comissão de Vendas (%)</label>
+                                <input type="number" id="comissao" value="15" min="0" step="0.1" max="100"
+                                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-lg transition"
+                                    oninput="calcularPrecificacaoCompleta(); calcularPromocao()">
+                            </div>
+
+                            <div>
+                                <label for="taxaCartao" class="block text-sm font-medium text-gray-700 mb-2">Taxa de Cartão/Gateway (%)</label>
+                                <input type="number" id="taxaCartao" value="4.99" min="0" step="0.01" max="100"
+                                    class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-lg transition"
+                                    oninput="calcularPrecificacaoCompleta(); calcularPromocao()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resultados da Precificação -->
+                <div class="mt-8 pt-6 border-t-2 border-blue-300">
+                    <h3 class="text-xl font-semibold text-blue-700 mb-5 flex items-center">
+                        <svg class="h-6 w-6 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l3 3a1 1 0 001.414-1.414L11 9.586V6z" clip-rule="evenodd" />
+                        </svg>
+                        Resultados Chave
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-gradient-to-br from-blue-100 to-blue-200 p-5 rounded-xl shadow-lg text-center transform hover:scale-105 transition">
+                            <span class="text-sm font-medium text-blue-800 block mb-1">Preço de Venda Ideal (PV)</span>
+                            <span id="precoVendaIdeal" class="text-3xl font-extrabold text-blue-900 block">R$ 0,00</span>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-indigo-100 to-indigo-200 p-5 rounded-xl shadow-lg text-center transform hover:scale-105 transition">
+                            <span class="text-sm font-medium text-indigo-800 block mb-1">Fator Markup Divisor</span>
+                            <span id="fatorMarkup" class="text-3xl font-extrabold text-indigo-900 block">0.00</span>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-green-100 to-green-200 p-5 rounded-xl shadow-lg text-center transform hover:scale-105 transition">
+                            <span class="text-sm font-medium text-green-800 block mb-1">Lucro Líquido (R$)</span>
+                            <span id="lucroLiquido" class="text-3xl font-extrabold text-green-900 block">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <!-- Botão Salvar Cálculo -->
+                    <div class="mt-6 text-center">
+                        <button onclick="salvarCalculo()" 
+                            class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transform hover:scale-105 transition duration-200">
+                            💾 Salvar este Cálculo
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 2: Calculadora de Promoções -->
+            <section class="bg-white p-6 shadow-2xl rounded-2xl border border-purple-200 col-span-1">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b-2 border-purple-300 pb-3 flex items-center">
+                    <svg class="h-7 w-7 mr-2 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    2. Análise de Promoções
+                </h2>
+                <p class="text-sm text-gray-500 mb-5">Veja o lucro/prejuízo real da promoção</p>
+
+                <!-- Tipo de Promoção -->
+                <div class="mb-6">
+                    <label for="tipoPromocao" class="block text-sm font-medium text-gray-700 mb-2">Tipo de Promoção</label>
+                    <select id="tipoPromocao" onchange="alternarCamposPromocao()"
+                        class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-lg bg-white transition">
+                        <option value="buyXGetY">Compre X, Leve Y Grátis</option>
+                        <option value="percentual">Desconto Percentual Simples</option>
+                        <option value="segundoItem">Desconto no Segundo Item</option>
+                        <option value="progressivo">Desconto Progressivo</option>
+                        <option value="cashback">Cashback</option>
+                        <option value="fretegratis">Frete Grátis</option>
+                        <option value="combo">Combo/Kit</option>
+                    </select>
+                </div>
+
+                <!-- PV Base -->
+                <div class="mb-5">
+                    <label for="pvPromocao" class="block text-sm font-medium text-gray-700 mb-2">Preço de Venda Unitário Base (R$)</label>
+                    <input type="number" id="pvPromocao" value="100.00" min="0" step="0.01" 
+                        class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-lg transition"
+                        oninput="calcularPromocao()">
+                </div>
+
+                <!-- Campos dinâmicos de promoção -->
+                <div id="camposBuyXGetY" class="hidden fade-in">
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label for="qtdComprada" class="block text-sm font-medium text-gray-700 mb-2">Compre (X)</label>
+                            <input type="number" id="qtdComprada" value="2" min="1" step="1" 
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                                oninput="calcularPromocao()">
+                        </div>
+                        <div>
+                            <label for="qtdGratis" class="block text-sm font-medium text-gray-700 mb-2">Leve Grátis (Y)</label>
+                            <input type="number" id="qtdGratis" value="1" min="0" step="1" 
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                                oninput="calcularPromocao()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="camposPercentual" class="hidden fade-in">
+                    <div class="mb-6">
+                        <label for="descontoPercentual" class="block text-sm font-medium text-gray-700 mb-2">Desconto Aplicado (%)</label>
+                        <input type="number" id="descontoPercentual" value="10" min="0" step="1" max="100"
+                            class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                            oninput="calcularPromocao()">
+                    </div>
+                </div>
+
+                <div id="camposSegundoItem" class="hidden fade-in">
+                    <div class="mb-6">
+                        <label for="descontoSegundoItem" class="block text-sm font-medium text-gray-700 mb-2">Desconto no Segundo Item (%)</label>
+                        <input type="number" id="descontoSegundoItem" value="50" min="0" step="1" max="100"
+                            class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                            oninput="calcularPromocao()">
+                    </div>
+                </div>
+
+                <div id="camposProgressivo" class="hidden fade-in">
+                    <p class="text-xs text-gray-500 mb-3">Cálculo baseado em 4+ unidades</p>
+                    <div class="grid grid-cols-3 gap-3 mb-6">
+                        <div>
+                            <label for="desc2itens" class="block text-xs font-medium text-gray-700 mb-1">2 itens (%)</label>
+                            <input type="number" id="desc2itens" value="10" min="0" max="100"
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                                oninput="calcularPromocao()">
+                        </div>
+                        <div>
+                            <label for="desc3itens" class="block text-xs font-medium text-gray-700 mb-1">3 itens (%)</label>
+                            <input type="number" id="desc3itens" value="15" min="0" max="100"
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                                oninput="calcularPromocao()">
+                        </div>
+                        <div>
+                            <label for="desc4itens" class="block text-xs font-medium text-gray-700 mb-1">4+ itens (%)</label>
+                            <input type="number" id="desc4itens" value="20" min="0" max="100"
+                                class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                                oninput="calcularPromocao()">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="camposCashback" class="hidden fade-in">
+                    <div class="mb-6">
+                        <label for="cashbackPct" class="block text-sm font-medium text-gray-700 mb-2">Cashback concedido (%)</label>
+                        <input type="number" id="cashbackPct" value="10" min="0" step="1" max="100"
+                            class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                            oninput="calcularPromocao()">
+                    </div>
+                </div>
+
+                <div id="camposFreteGratis" class="hidden fade-in">
+                    <div class="mb-6">
+                        <label for="custoFrete" class="block text-sm font-medium text-gray-700 mb-2">Custo do Frete (R$)</label>
+                        <input type="number" id="custoFrete" value="15.00" min="0" step="0.01"
+                            class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                            oninput="calcularPromocao()">
+                    </div>
+                </div>
+
+                <div id="camposCombo" class="hidden fade-in">
+                    <div class="mb-4">
+                        <label for="qtdProdutosCombo" class="block text-sm font-medium text-gray-700 mb-2">Qtd de produtos no combo</label>
+                        <input type="number" id="qtdProdutosCombo" value="3" min="2" step="1"
+                            class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                            oninput="calcularPromocao()">
+                    </div>
+                    <div class="mb-6">
+                        <label for="descontoCombo" class="block text-sm font-medium text-gray-700 mb-2">Desconto do Combo (%)</label>
+                        <input type="number" id="descontoCombo" value="15" min="0" step="1" max="100"
+                            class="w-full p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-lg transition"
+                            oninput="calcularPromocao()">
+                    </div>
+                </div>
+
+                <!-- Resultado da Promoção -->
+                <div class="mt-6 pt-5 border-t-2 border-purple-300">
+                    <h3 class="text-lg font-semibold text-purple-700 mb-4">Impacto da Promoção</h3>
+                    <div class="grid grid-cols-2 gap-3 mb-5">
+                        <div class="bg-purple-100 p-4 rounded-lg text-center">
+                            <span class="text-xs font-medium text-purple-800 block">Desconto Médio Efetivo</span>
+                            <span id="descontoEfetivo" class="text-2xl font-extrabold text-purple-900 mt-1 block">0.00%</span>
+                        </div>
+                        <div class="bg-orange-100 p-4 rounded-lg text-center">
+                            <span class="text-xs font-medium text-orange-800 block">PV Efetivo / Unidade</span>
+                            <span id="precoVendaEfetivo" class="text-2xl font-extrabold text-orange-900 mt-1 block">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhamento Financeiro -->
+                <div class="mt-6 pt-5 border-t-2 border-red-300">
+                    <h3 class="text-lg font-semibold text-red-700 mb-4 flex items-center">
+                        <svg class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.007 12.007 0 002.944 12c0 2.21.782 4.24 2.056 5.828A12.007 12.007 0 0012 21.056c2.21 0 4.24-.782 5.828-2.056A11.955 11.955 0 0021.056 12a11.955 11.955 0 01-3.04-8.618z" />
+                        </svg>
+                        Análise de Lucro/Prejuízo
+                    </h3>
+
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between items-center text-sm p-2 bg-gray-50 rounded-lg">
+                            <span class="font-medium text-gray-700">Custo de Aquisição</span>
+                            <span id="custoAquisicaoPromo" class="font-bold text-gray-800">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm p-2 bg-red-50 rounded-lg">
+                            <span class="font-medium text-red-700">Despesas Variáveis</span>
+                            <span id="despesasVariaveisPromo" class="font-bold text-red-800">R$ 0,00</span>
+                        </div>
+                        <div id="alertaCashback" class="hidden flex justify-between items-center text-xs p-2 bg-yellow-100 rounded-lg border border-yellow-300">
+                            <span class="font-medium text-yellow-800">Custo do Cashback</span>
+                            <span id="custoCashbackPromo" class="font-bold text-yellow-900">R$ 0,00</span>
+                        </div>
+                        <div id="alertaFrete" class="hidden flex justify-between items-center text-xs p-2 bg-yellow-100 rounded-lg border border-yellow-300">
+                            <span class="font-medium text-yellow-800">Custo do Frete Grátis</span>
+                            <span id="custoFretePromo" class="font-bold text-yellow-900">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl shadow-lg mt-4" id="lucroPanel">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-base font-medium text-white">Lucro Bruto Efetivo</span>
+                            <span id="lucroBrutoEfetivoPromo" class="text-2xl font-extrabold text-white">R$ 0,00</span>
+                        </div>
+                        <span id="statusPrejuizo" class="text-xs font-semibold block text-center mt-1 text-white">Calculando...</span>
+                    </div>
+
+                    <div class="flex justify-between items-center text-base p-3 bg-green-100 rounded-lg mt-4">
+                        <span class="font-medium text-green-700">Margem de Lucro Efetiva</span>
+                        <span id="margemEfetivaPromo" class="text-xl font-extrabold text-green-900">0.00%</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- SEÇÃO 3: Histórico e Tabela de Cálculos Salvos -->
+        <section class="bg-white p-6 shadow-2xl rounded-2xl border border-green-200 mt-8">
+            <div class="flex justify-between items-center mb-6 border-b-2 border-green-300 pb-3">
+                <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <svg class="h-7 w-7 mr-2 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    3. Histórico de Cálculos Salvos
+                </h2>
+                <div class="flex gap-3">
+                    <button onclick="exportarPDF()" 
+                        class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg shadow-lg transform hover:scale-105 transition duration-200">
+                        📄 Exportar PDF
+                    </button>
+                    <button onclick="limparHistorico()" 
+                        class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg shadow-lg transform hover:scale-105 transition duration-200">
+                        🗑️ Limpar Tudo
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left" id="tabelaHistorico">
+                    <thead class="text-xs uppercase bg-gray-100">
+                        <tr>
+                            <th class="px-4 py-3">Data/Hora</th>
+                            <th class="px-4 py-3">Produto</th>
+                            <th class="px-4 py-3">Custo</th>
+                            <th class="px-4 py-3">PV Ideal</th>
+                            <th class="px-4 py-3">Margem (%)</th>
+                            <th class="px-4 py-3">Lucro Líquido</th>
+                            <th class="px-4 py-3">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabelaHistorico">
+                        <tr>
+                            <td colspan="7" class="px-4 py-8 text-center text-gray-400">
+                                Nenhum cálculo salvo ainda. Faça um cálculo e clique em "Salvar este Cálculo".
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 4: Gráfico de Análise -->
+        <section class="bg-white p-6 shadow-2xl rounded-2xl border border-indigo-200 mt-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b-2 border-indigo-300 pb-3 flex items-center">
+                <svg class="h-7 w-7 mr-2 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                4. Análise Gráfica de Margens
+            </h2>
+            <canvas id="graficoMargens" height="80"></canvas>
+        </section>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let historicoCalculos = [];
+        let graficoMargens = null;
+
+        // Formatação
+        const formatarBRL = (valor) => {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+                minimumFractionDigits: 2
+            }).format(valor);
+        };
+
+        const formatarPct = (valor) => {
+            return valor.toFixed(2).replace('.', ',') + '%';
+        };
+
+        const formatarData = () => {
+            const agora = new Date();
+            return agora.toLocaleString('pt-BR');
+        };
+
+        // Carregar histórico do LocalStorage
+        function carregarHistorico() {
+            const dados = localStorage.getItem('historicoCalculos');
+            if (dados) {
+                historicoCalculos = JSON.parse(dados);
+                atualizarTabelaHistorico();
+                atualizarGrafico();
+            }
+        }
+
+        // Salvar histórico no LocalStorage
+        function salvarHistorico() {
+            localStorage.setItem('historicoCalculos', JSON.stringify(historicoCalculos));
+        }
+
+        // Alternar campos de promoção
+        function alternarCamposPromocao() {
+            const tipo = document.getElementById('tipoPromocao').value;
+            const todosCampos = ['camposBuyXGetY', 'camposPercentual', 'camposSegundoItem', 
+                                 'camposProgressivo', 'camposCashback', 'camposFreteGratis', 'camposCombo'];
+
+            todosCampos.forEach(id => document.getElementById(id).classList.add('hidden'));
+
+            const mapa = {
+                'buyXGetY': 'camposBuyXGetY',
+                'percentual': 'camposPercentual',
+                'segundoItem': 'camposSegundoItem',
+                'progressivo': 'camposProgressivo',
+                'cashback': 'camposCashback',
+                'fretegratis': 'camposFreteGratis',
+                'combo': 'camposCombo'
+            };
+
+            if (mapa[tipo]) {
+                document.getElementById(mapa[tipo]).classList.remove('hidden');
+            }
+
+            calcularPromocao();
+        }
+
+        // Calcular Precificação Completa
+        function calcularPrecificacaoCompleta() {
+            const custo = parseFloat(document.getElementById('custo').value) || 0;
+            const custoFixo = parseFloat(document.getElementById('custoFixo').value) || 0;
+            const impostos = parseFloat(document.getElementById('impostos').value) || 0;
+            const comissao = parseFloat(document.getElementById('comissao').value) || 0;
+            const taxaCartao = parseFloat(document.getElementById('taxaCartao').value) || 0;
+            const margemDesejada = parseFloat(document.getElementById('margemDesejada').value) || 0;
+
+            if (custo <= 0) {
+                document.getElementById('precoVendaIdeal').textContent = formatarBRL(0);
+                document.getElementById('fatorMarkup').textContent = '0.00';
+                document.getElementById('lucroLiquido').textContent = formatarBRL(0);
+                return;
+            }
+
+            const totalPercentual = impostos + comissao + taxaCartao + margemDesejada;
+
+            if (totalPercentual >= 100) {
+                document.getElementById('precoVendaIdeal').textContent = "ERRO: Total % ≥ 100";
+                document.getElementById('fatorMarkup').textContent = "0.00";
+                document.getElementById('lucroLiquido').textContent = formatarBRL(0);
+                alert('⚠️ Atenção: A soma de Impostos + Comissão + Taxa de Cartão + Margem deve ser menor que 100%!');
+                return;
+            }
+
+            const fatorMarkup = 1 - (totalPercentual / 100);
+            const pvIdeal = (custo + custoFixo) / fatorMarkup;
+            const lucroBrutoPercentual = pvIdeal * (margemDesejada / 100);
+            const lucroLiquido = lucroBrutoPercentual - custoFixo;
+
+            document.getElementById('precoVendaIdeal').textContent = formatarBRL(pvIdeal);
+            document.getElementById('fatorMarkup').textContent = fatorMarkup.toFixed(4).replace('.', ',');
+            document.getElementById('lucroLiquido').textContent = formatarBRL(lucroLiquido);
+        }
+
+        // Calcular Promoção
+        function calcularPromocao() {
+            const tipo = document.getElementById('tipoPromocao').value;
+            const pvBase = parseFloat(document.getElementById('pvPromocao').value) || 0;
+            let precoVendaEfetivo = 0;
+            let descontoEfetivo = 0;
+            let custoCashback = 0;
+            let custoFreteGratis = 0;
+
+            if (pvBase <= 0) {
+                document.getElementById('descontoEfetivo').textContent = formatarPct(0);
+                document.getElementById('precoVendaEfetivo').textContent = formatarBRL(0);
+                document.getElementById('alertaCashback').classList.add('hidden');
+                document.getElementById('alertaFrete').classList.add('hidden');
+                updateLucroPanel(0, 0);
+                return;
+            }
+
+            if (tipo === 'buyXGetY') {
+                const qtdComprada = parseInt(document.getElementById('qtdComprada').value) || 0;
+                const qtdGratis = parseInt(document.getElementById('qtdGratis').value) || 0;
+                const totalUnidades = qtdComprada + qtdGratis;
+                if (totalUnidades > 0) {
+                    descontoEfetivo = (qtdGratis / totalUnidades) * 100;
+                    const precoTotalPago = qtdComprada * pvBase;
+                    precoVendaEfetivo = precoTotalPago / totalUnidades;
+                }
+            } else if (tipo === 'percentual') {
+                const descontoPct = parseFloat(document.getElementById('descontoPercentual').value) || 0;
+                descontoEfetivo = descontoPct;
+                precoVendaEfetivo = pvBase * (1 - (descontoPct / 100));
+            } else if (tipo === 'segundoItem') {
+                const descontoPctSegundoItem = parseFloat(document.getElementById('descontoSegundoItem').value) || 0;
+                const precoItem1 = pvBase;
+                const precoItem2 = pvBase * (1 - (descontoPctSegundoItem / 100));
+                const totalPago = precoItem1 + precoItem2;
+                const totalOriginal = 2 * pvBase;
+                const valorDesconto = totalOriginal - totalPago;
+                descontoEfetivo = (valorDesconto / totalOriginal) * 100;
+                precoVendaEfetivo = totalPago / 2;
+            } else if (tipo === 'progressivo') {
+                const desc4itens = parseFloat(document.getElementById('desc4itens').value) || 0;
+                descontoEfetivo = desc4itens;
+                precoVendaEfetivo = pvBase * (1 - (desc4itens / 100));
+            } else if (tipo === 'cashback') {
+                const cashbackPct = parseFloat(document.getElementById('cashbackPct').value) || 0;
+                precoVendaEfetivo = pvBase;
+                descontoEfetivo = 0;
+                custoCashback = pvBase * (cashbackPct / 100);
+            } else if (tipo === 'fretegratis') {
+                const custoFrete = parseFloat(document.getElementById('custoFrete').value) || 0;
+                precoVendaEfetivo = pvBase;
+                descontoEfetivo = 0;
+                custoFreteGratis = custoFrete;
+            } else if (tipo === 'combo') {
+                const qtdProdutos = parseInt(document.getElementById('qtdProdutosCombo').value) || 2;
+                const descontoCombo = parseFloat(document.getElementById('descontoCombo').value) || 0;
+                descontoEfetivo = descontoCombo;
+                precoVendaEfetivo = pvBase * (1 - (descontoCombo / 100));
+            }
+
+            document.getElementById('descontoEfetivo').textContent = formatarPct(descontoEfetivo);
+            document.getElementById('precoVendaEfetivo').textContent = formatarBRL(precoVendaEfetivo);
+
+            const custoAquisicao = parseFloat(document.getElementById('custo').value) || 0;
+            const impostos = parseFloat(document.getElementById('impostos').value) || 0;
+            const comissao = parseFloat(document.getElementById('comissao').value) || 0;
+            const taxaCartao = parseFloat(document.getElementById('taxaCartao').value) || 0;
+            const despesasVariaveisPct = impostos + comissao + taxaCartao;
+
+            let despesasVariaveisReais = 0;
+            let lucroBrutoEfetivo = 0;
+            let margemEfetiva = 0;
+
+            if (precoVendaEfetivo > 0) {
+                despesasVariaveisReais = precoVendaEfetivo * (despesasVariaveisPct / 100);
+                lucroBrutoEfetivo = precoVendaEfetivo - despesasVariaveisReais - custoAquisicao - custoCashback - custoFreteGratis;
+                margemEfetiva = (lucroBrutoEfetivo / precoVendaEfetivo) * 100;
+            }
+
+            document.getElementById('custoAquisicaoPromo').textContent = formatarBRL(custoAquisicao);
+            document.getElementById('despesasVariaveisPromo').textContent = formatarBRL(despesasVariaveisReais);
+            document.getElementById('custoCashbackPromo').textContent = formatarBRL(custoCashback);
+            document.getElementById('custoFretePromo').textContent = formatarBRL(custoFreteGratis);
+            document.getElementById('margemEfetivaPromo').textContent = formatarPct(margemEfetiva);
+
+            if (tipo === 'cashback') {
+                document.getElementById('alertaCashback').classList.remove('hidden');
+            } else {
+                document.getElementById('alertaCashback').classList.add('hidden');
+            }
+
+            if (tipo === 'fretegratis') {
+                document.getElementById('alertaFrete').classList.remove('hidden');
+            } else {
+                document.getElementById('alertaFrete').classList.add('hidden');
+            }
+
+            updateLucroPanel(lucroBrutoEfetivo, margemEfetiva);
+        }
+
+        function updateLucroPanel(lucro, margem) {
+            const lucroPanel = document.getElementById('lucroPanel');
+            const lucroText = document.getElementById('lucroBrutoEfetivoPromo');
+            const statusText = document.getElementById('statusPrejuizo');
+
+            lucroText.textContent = formatarBRL(lucro);
+            lucroPanel.classList.remove('bg-green-600', 'bg-red-600', 'bg-yellow-600');
+
+            if (lucro > 0.01) {
+                lucroPanel.classList.add('bg-green-600');
+                statusText.textContent = `Margem: ${formatarPct(margem)} (Lucro) ✅`;
+            } else if (lucro < -0.01) {
+                lucroPanel.classList.add('bg-red-600');
+                statusText.textContent = `⚠️ PREJUÍZO de ${formatarBRL(Math.abs(lucro))} por unidade`;
+            } else {
+                lucroPanel.classList.add('bg-yellow-600');
+                statusText.textContent = 'Ponto de Equilíbrio: Lucro próximo de zero';
+            }
+        }
+
+        // Salvar Cálculo no Histórico
+        function salvarCalculo() {
+            const nomeProduto = document.getElementById('nomeProduto').value.trim() || 'Produto sem nome';
+            const custo = parseFloat(document.getElementById('custo').value) || 0;
+            const pvIdeal = document.getElementById('precoVendaIdeal').textContent;
+            const margemDesejada = parseFloat(document.getElementById('margemDesejada').value) || 0;
+            const lucroLiquido = document.getElementById('lucroLiquido').textContent;
+
+            if (custo <= 0) {
+                alert('⚠️ Por favor, preencha os campos de custo antes de salvar!');
+                return;
+            }
+
+            const calculo = {
+                id: Date.now(),
+                data: formatarData(),
+                produto: nomeProduto,
+                custo: formatarBRL(custo),
+                pvIdeal: pvIdeal,
+                margem: margemDesejada,
+                lucroLiquido: lucroLiquido
+            };
+
+            historicoCalculos.unshift(calculo);
+            salvarHistorico();
+            atualizarTabelaHistorico();
+            atualizarGrafico();
+
+            alert('✅ Cálculo salvo com sucesso!');
+        }
+
+        // Atualizar Tabela de Histórico
+        function atualizarTabelaHistorico() {
+            const corpo = document.getElementById('corpoTabelaHistorico');
+
+            if (historicoCalculos.length === 0) {
+                corpo.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-4 py-8 text-center text-gray-400">
+                            Nenhum cálculo salvo ainda. Faça um cálculo e clique em "Salvar este Cálculo".
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            corpo.innerHTML = historicoCalculos.map(calc => `
+                <tr class="border-b hover:bg-gray-50 slide-in">
+                    <td class="px-4 py-3 text-xs">${calc.data}</td>
+                    <td class="px-4 py-3 font-medium">${calc.produto}</td>
+                    <td class="px-4 py-3">${calc.custo}</td>
+                    <td class="px-4 py-3 font-bold text-blue-600">${calc.pvIdeal}</td>
+                    <td class="px-4 py-3">${calc.margem}%</td>
+                    <td class="px-4 py-3 font-bold text-green-600">${calc.lucroLiquido}</td>
+                    <td class="px-4 py-3">
+                        <button onclick="excluirCalculo(${calc.id})" 
+                            class="text-red-500 hover:text-red-700 font-bold">
+                            🗑️
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Excluir Cálculo
+        function excluirCalculo(id) {
+            if (confirm('Tem certeza que deseja excluir este cálculo?')) {
+                historicoCalculos = historicoCalculos.filter(calc => calc.id !== id);
+                salvarHistorico();
+                atualizarTabelaHistorico();
+                atualizarGrafico();
+            }
+        }
+
+        // Limpar Histórico
+        function limparHistorico() {
+            if (confirm('⚠️ Tem certeza que deseja limpar TODO o histórico? Esta ação não pode ser desfeita!')) {
+                historicoCalculos = [];
+                localStorage.removeItem('historicoCalculos');
+                atualizarTabelaHistorico();
+                atualizarGrafico();
+                alert('✅ Histórico limpo com sucesso!');
+            }
+        }
+
+        // Exportar PDF
+        function exportarPDF() {
+            if (historicoCalculos.length === 0) {
+                alert('⚠️ Não há cálculos salvos para exportar!');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Título
+            doc.setFontSize(18);
+            doc.setTextColor(37, 99, 235);
+            doc.text('Relatório de Precificação', 14, 20);
+
+            // Data do relatório
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Gerado em: ${formatarData()}`, 14, 28);
+
+            // Tabela
+            const colunas = ['Data/Hora', 'Produto', 'Custo', 'PV Ideal', 'Margem (%)', 'Lucro Líquido'];
+            const linhas = historicoCalculos.map(calc => [
+                calc.data,
+                calc.produto,
+                calc.custo,
+                calc.pvIdeal,
+                `${calc.margem}%`,
+                calc.lucroLiquido
+            ]);
+
+            doc.autoTable({
+                head: [colunas],
+                body: linhas,
+                startY: 35,
+                theme: 'grid',
+                headStyles: { fillColor: [37, 99, 235] },
+                styles: { fontSize: 8 }
+            });
+
+            // Salvar
+            doc.save(`precificacao_${Date.now()}.pdf`);
+            alert('✅ PDF exportado com sucesso!');
+        }
+
+        // Atualizar Gráfico
+        function atualizarGrafico() {
+            const ctx = document.getElementById('graficoMargens').getContext('2d');
+
+            if (graficoMargens) {
+                graficoMargens.destroy();
+            }
+
+            const labels = historicoCalculos.slice(0, 10).reverse().map(calc => calc.produto);
+            const margens = historicoCalculos.slice(0, 10).reverse().map(calc => calc.margem);
+
+            graficoMargens = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Margem de Lucro (%)',
+                        data: margens,
+                        backgroundColor: 'rgba(37, 99, 235, 0.6)',
+                        borderColor: 'rgba(37, 99, 235, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Margem: ' + context.parsed.y + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicialização
+        window.onload = () => {
+            calcularPrecificacaoCompleta();
+            alternarCamposPromocao();
+            carregarHistorico();
+        };
+    </script>
+</body>
+</html>
